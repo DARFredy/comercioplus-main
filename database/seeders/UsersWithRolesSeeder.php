@@ -10,43 +10,26 @@ class UsersWithRolesSeeder extends Seeder
 {
     public function run(): void
     {
-        // Admin idempotente
-        $admin = User::firstOrCreate(
-            ['email' => 'admin@example.com'],
+        // Usuario comerciante
+        $comerciante = User::firstOrCreate(
+            ['email' => 'comerciante@example.com'],
             [
-                'name' => 'Admin User',
-                'password' => Hash::make('password'), // cámbialo luego
+                'name' => 'Comerciante Demo',
+                'password' => Hash::make('12345678'),
+                'role' => 'comerciante',
             ]
         );
+        $comerciante->assignRole('comerciante');
 
-        // Asegurar asignación de rol admin una sola vez
-        if (! $admin->hasRole('admin')) {
-            $admin->assignRole('admin');
-        }
-
-        // Comerciante demo (opcional)
-        $merchant = User::firstOrCreate(
-            ['email' => 'merchant@example.com'],
+        // Usuario cliente
+        $cliente = User::firstOrCreate(
+            ['email' => 'cliente@example.com'],
             [
-                'name' => 'Merchant Demo',
-                'password' => Hash::make('password'),
+                'name' => 'Cliente Demo',
+                'password' => Hash::make('12345678'),
+                'role' => 'cliente',
             ]
         );
-        if (! $merchant->hasRole('comerciante')) {
-            $merchant->assignRole('comerciante');
-        }
-
-        // Cliente demo (opcional)
-        $client = User::firstOrCreate(
-            ['email' => 'client@example.com'],
-            [
-                'name' => 'Client Demo',
-                'password' => Hash::make('password'),
-            ]
-        );
-        if (! $client->hasRole('cliente')) {
-            $client->assignRole('cliente');
-        }
+        $cliente->assignRole('cliente');
     }
 }
-                                                                                                                                                                                                                                                       

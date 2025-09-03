@@ -11,9 +11,9 @@ return new class extends Migration
         Schema::create('products', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->text('description')->nullable(); // <-- Mejor así
+            $table->text('description')->nullable(); // descripción opcional
             $table->decimal('price', 10, 2);
-            $table->unsignedInteger('stock');
+            $table->unsignedInteger('stock')->default(0); // valor por defecto 0
             $table->string('image')->nullable();
             $table->foreignId('category_id')->constrained()->onDelete('cascade');
             $table->boolean('offer')->default(false);
@@ -29,3 +29,4 @@ return new class extends Migration
         Schema::dropIfExists('products');
     }
 };
+

@@ -15,15 +15,38 @@ class User extends Authenticatable
     // Muy importante para Spatie
     protected $guard_name = 'web';
 
+    // Campos permitidos para asignación masiva
     protected $fillable = [
-        'name','email','password','phone','avatar','status','address','role'
+        'name',
+        'email',
+        'password',
+        'phone',        // si tu tabla users tiene este campo
+        'avatar',       // si tu tabla users tiene este campo
+        'status',       // activo/inactivo
+        'address',
+        'role'
     ];
 
+    // Ocultar campos sensibles
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
+    // Casting de tipos
+    protected $casts = [
+        'email_verified_at' => 'datetime',
+    ];
+
+    // === RELACIONES ===
+
+    // Un usuario puede tener una tienda
     public function store()
     {
         return $this->hasOne(Store::class);
     }
 
+    // Un usuario puede tener productos directos (opcional)
     public function products()
     {
         return $this->hasMany(Product::class);
@@ -67,7 +90,8 @@ class User extends Authenticatable
         }
     }
 
-    public function scopeGetOrPaginate($query, $perPage)
+    // Obtener paginación dinámica
+    public function scopeGetOrPaginate($query, $perPage = null)
     {
         if ($perPage) {
             return $query->paginate($perPage);

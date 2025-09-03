@@ -13,7 +13,7 @@ use App\Http\Controllers\DashboardController;
 
 /*
 |--------------------------------------------------------------------------
-| Página principal (Welcome)
+| Página principal
 |--------------------------------------------------------------------------
 */
 Route::view('/', 'welcome')->name('welcome');
@@ -27,84 +27,70 @@ Route::get('/tienda/{slug}', [PublicStoreController::class, 'show'])->name('publ
 
 /*
 |--------------------------------------------------------------------------
-| Autenticación (sin Spatie)
+| Autenticación
 |--------------------------------------------------------------------------
 */
-Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
-Route::post('/login', [LoginController::class, 'login']);
-Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+Route::get('/login', [LoginController::class,'showLoginForm'])->name('login');
+Route::post('/login', [LoginController::class,'login']);
+Route::post('/logout', [LoginController::class,'logout'])->name('logout');
 
-Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register');
-Route::post('/register', [RegisterController::class, 'register']);
+Route::get('/register', [RegisterController::class,'showRegistrationForm'])->name('register');
+Route::post('/register', [RegisterController::class,'register']);
 
 // Recuperación de contraseña
-Route::get('password/reset', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
-Route::post('password/email', [ForgotPasswordController::class, 'sendResetLinkEmail'])->name('password.email');
-Route::get('password/reset/{token}', [ResetPasswordController::class, 'showResetForm'])->name('password.reset');
-Route::post('password/reset', [ResetPasswordController::class, 'reset'])->name('password.update');
+Route::get('password/reset',[ForgotPasswordController::class,'showLinkRequestForm'])->name('password.request');
+Route::post('password/email',[ForgotPasswordController::class,'sendResetLinkEmail'])->name('password.email');
+Route::get('password/reset/{token}',[ResetPasswordController::class,'showResetForm'])->name('password.reset');
+Route::post('password/reset',[ResetPasswordController::class,'reset'])->name('password.update');
 
 /*
 |--------------------------------------------------------------------------
 | Zona privada (requiere login)
 |--------------------------------------------------------------------------
 */
-Route::get('/post-login', [LoginController::class, 'postLoginRedirect'])->name('post.login');
-
-Route::middleware('auth')->group(function () {
+Route::middleware('auth')->group(function(){
 
     // Dashboard genérico
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard',[DashboardController::class,'index'])->name('dashboard');
+    Route::get('/admin',[DashboardController::class,'index'])->name('admin.dashboard');
 
-    // Admin (puede usar el mismo controlador por ahora)
-    Route::get('/admin', [DashboardController::class, 'index'])->name('admin.dashboard');
+    /*
+    |--------------------------------------------------------------------------
+    | Comerciante
+    |--------------------------------------------------------------------------
+    */
+    Route::middleware('role:comerciante')->group(function(){
 
-    Route::middleware('role:comerciante')->group(function () {
         // Atajo "Mi Tienda"
-        Route::get('/store', function () {
+        Route::get('/store', function(){
             $user = auth()->user();
-            if (! $user->store) {
+            if(!$user->store){
                 return redirect()->route('store.create');
             }
-            return redirect()->route('store.edit', ['store' => $user->store->id]);
+            return redirect()->route('products.index'); // redirige al dashboard de productos
         })->name('store.index');
 
-        // Tiendas
-        Route::get('/store/create', [StoreController::class, 'create'])->name('store.create');
-        Route::post('/store',        [StoreController::class, 'store'])->name('store.store');
-        Route::get('/store/{store}/edit', [StoreController::class, 'edit'])->name('store.edit');
-        Route::put('/store/{store}',       [StoreController::class, 'update'])->name('store.update');
-        Route::delete('/store/{store}',    [StoreController::class, 'destroy'])->name('store.destroy');
-        Route::get('/store/success', [StoreController::class, 'success'])->name('store.success');
+        // CRUD Tienda
+        Route::get('/store/create',[StoreController::class,'create'])->name('store.create');
+        Route::post('/store',[StoreController::class,'store'])->name('store.store'); 
+        Route::get('/store/{store}/edit',[StoreController::class,'edit'])->name('store.edit');
+        Route::put('/store/{store}',[StoreController::class,'update'])->name('store.update');
+        Route::delete('/store/{store}',[StoreController::class,'destroy'])->name('store.destroy');
 
-        // Productos / Categorías
+        // CRUD Productos
         Route::resource('products', ProductController::class);
-        Route::resource('categories', CategoryController::class)->only(['index','store','update','destroy']);
+
+        // CRUD Categorías (solo ciertas acciones)
+        Route::resource('categories', CategoryController::class)
+            ->only(['index','store','update','destroy']);
     });
 });
-
-/*
-|--------------------------------------------------------------------------
-| Debug (solo local, opcional)
-|--------------------------------------------------------------------------
-*/
-if (config('app.debug')) {
-    Route::get('/debug/roles', function () {
-        if (!auth()->check()) return 'No autenticado';
-        $user = auth()->user();
-
-        return [
-            'user_id' => $user->id,
-            'email'   => $user->email,
-            'role'    => $user->role,
-        ];
-    });
-}
 
 /*
 |--------------------------------------------------------------------------
 | Fallback 404
 |--------------------------------------------------------------------------
 */
-Route::fallback(function () {
+Route::fallback(function(){
     return response()->view('errors.404', [], 404);
 });

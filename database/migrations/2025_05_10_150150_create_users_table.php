@@ -16,11 +16,7 @@ return new class extends Migration
             $table->string('name');
             $table->string('email')->unique();
             $table->string('password');
-            $table->string('phone')->nullable();
-            $table->string('avatar')->nullable();
-            $table->boolean('status')->default(true);
-            $table->string('address')->nullable();
-            //$table->foreignId('role_id')->constrained('roles');
+            $table->string('address')->nullable(); // para que después pueda ir "after('address')"
             $table->timestamps();
         });
     }

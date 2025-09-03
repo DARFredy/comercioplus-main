@@ -10,7 +10,7 @@ class LoginController extends Controller
 {
     public function showLoginForm()
     {
-        return view('auth.login'); // ajusta si tu vista es otra
+        return view('auth.login');
     }
 
     public function login(Request $request)
@@ -28,29 +28,29 @@ class LoginController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->route('post.login');
+        // ⚡ Redirigir según rol
+        return $this->postLoginRedirect();
     }
 
     public function postLoginRedirect()
     {
         $user = Auth::user();
-        if (! $user) {
+
+        if (!$user) {
             return redirect()->route('login');
         }
 
         if ($user->role === 'comerciante') {
-            $store = $user->store;
-            if (! $store) {
-                return redirect()->route('store.create');
-            }
-            return redirect()->route('products.index');
+            return $user->store
+                ? redirect()->route('products.index') // dashboard de productos
+                : redirect()->route('store.create');  // crear tienda
         }
 
-        if ($user->role === 'cliente') {
-            return redirect()->route('welcome');
+        if ($user->role === 'admin') {
+            return redirect()->route('admin.dashboard');
         }
 
-        return redirect()->route('dashboard');
+        return redirect()->route('dashboard'); // fallback genérico
     }
 
     public function logout(Request $request)
@@ -58,7 +58,6 @@ class LoginController extends Controller
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-
         return redirect()->route('login');
     }
 }

@@ -9,11 +9,13 @@ class RolesSeeder extends Seeder
 {
     public function run(): void
     {
-        // Usa findOrCreate para evitar RoleAlreadyExists
-        $roles = ['admin', 'comerciante', 'cliente'];
+        $roles = ['comerciante', 'cliente'];
 
-        foreach ($roles as $name) {
-            Role::findOrCreate($name, 'web'); // guard 'web'
+        foreach ($roles as $role) {
+            Role::firstOrCreate([
+                'name' => $role,
+                'guard_name' => 'web'
+            ]);
         }
     }
 }
