@@ -32,6 +32,7 @@ class ProductController extends Controller
             'description' => 'nullable|string',
             'image' => 'nullable|image|max:2048',
             'category_id' => 'required|exists:categories,id',
+            'stock' => 'required|integer|min:1|max:50', // Limite de 50
         ]);
 
         $imagePath = $request->file('image')?->store('products','public');
@@ -42,7 +43,8 @@ class ProductController extends Controller
             'description' => $validated['description'] ?? null,
             'image' => $imagePath,
             'category_id' => $validated['category_id'],
-            'user_id' => Auth::id(), // Agregado para evitar el error de columna obligatoria
+            'user_id' => Auth::id(),
+            'stock' => $validated['stock'], // Guardar stock
         ]);
 
         return redirect()->route('products.index')->with('status','Producto creado.');

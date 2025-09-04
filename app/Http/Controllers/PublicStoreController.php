@@ -16,6 +16,7 @@ class PublicStoreController extends Controller
             ->where('slug', $slug)
             ->firstOrFail();
 
-        return view('public-store.show', compact('store'));
+        // Cambia el nombre de la vista
+        return view('public_store.show', compact('store'));
     }
 }

@@ -13,18 +13,118 @@
   @vite(['resources/css/app.css','resources/js/app.js'])
 
   <style>
-    :root{
-      --cp-primary: #FF6000; /* Naranja principal */
-      --cp-bg-50: #f9f9f9; /* Fondos */
+    :root {
+      --cp-primary: #FF6000;
+      --cp-bg-50: #f9f9f9;
       --cp-bg-100: #f1f1f1;
       --cp-bg-200: #e5e5e5;
-      --cp-text-800:#333333; /* Texto */
-      --cp-text-700:#444444;
-      --cp-text-900:#000000;
+      --cp-text-800: #333333;
+      --cp-text-700: #444444;
+      --cp-text-900: #000000;
+
+      --cp-dark-bg: #1f1f1f;         /* Gris oscuro de fondo */
+      --cp-dark-navbar: #2a2a2a;     /* Navbar y footer */
+      --cp-dark-text: #ffffff;       /* Letras blancas */
+      --cp-dark-border: #444444;     /* Bordes */
+      --cp-dark-input-bg: #2a2a2a;   /* Fondo inputs */
+      --cp-dark-card-border: #ffffff; /* Borde blanco para tarjetas */
     }
+
     html, body {
       font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, 'Helvetica Neue', Arial, 'Noto Sans', 'Apple Color Emoji','Segoe UI Emoji', 'Segoe UI Symbol';
     }
+
+    /* Modo claro por defecto */
+    body {
+      background-color: var(--cp-bg-50);
+      color: var(--cp-text-800);
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    /* Modo oscuro */
+    body.dark {
+      background-color: var(--cp-dark-bg);
+      color: var(--cp-dark-text);
+    }
+
+    /* Navbar y Footer */
+    header, footer {
+      background-color: white;
+      border-color: var(--cp-bg-200);
+      transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+    }
+    body.dark header,
+    body.dark footer {
+      background-color: var(--cp-dark-navbar);
+      color: var(--cp-dark-text);
+      border-color: var(--cp-dark-border);
+    }
+
+    /* Links */
+    a {
+      color: var(--cp-text-800);
+      transition: color 0.3s;
+    }
+    a:hover { color: var(--cp-primary); }
+    body.dark a { color: var(--cp-dark-text); }
+    body.dark a:hover { color: var(--cp-primary); }
+
+    /* Bordes y fondos específicos */
+    .border-[var(--cp-bg-200)] { border-color: var(--cp-bg-200); }
+    body.dark .border-[var(--cp-bg-200)] { border-color: var(--cp-dark-border) !important; }
+
+    .bg-white { background-color: white; }
+    body.dark .bg-white { background-color: var(--cp-dark-navbar) !important; }
+
+    /* Textos personalizados */
+    .text-[var(--cp-text-800)],
+    .text-[var(--cp-text-700)],
+    .text-[var(--cp-text-900)] { color: var(--cp-text-800); }
+    body.dark .text-[var(--cp-text-800)],
+    body.dark .text-[var(--cp-text-700)],
+    body.dark .text-[var(--cp-text-900)] { color: var(--cp-dark-text) !important; }
+
+    /* Inputs, textarea, select, labels, botones de formulario */
+    input, textarea, select, label, button,
+    .text-input, .textarea-input {
+      color: var(--cp-text-900);
+      background-color: #ffffff;
+      border-color: var(--cp-bg-200);
+      transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+    }
+    body.dark input,
+    body.dark textarea,
+    body.dark select,
+    body.dark label,
+    body.dark button,
+    body.dark .text-input,
+    body.dark .textarea-input {
+      color: var(--cp-dark-text);
+      background-color: var(--cp-dark-input-bg);
+      border-color: var(--cp-dark-border);
+    }
+
+    /* Contenedores de formulario y catálogos */
+    .product-card, .product-title, .product-price, .product-description,
+    .form-container, .form-field {
+      transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+      background-color: #ffffff;
+      color: var(--cp-text-900);
+      border: 1px solid var(--cp-bg-200);
+    }
+    /* Modo oscuro: tarjetas con borde blanco */
+    body.dark .product-card,
+    body.dark .product-title,
+    body.dark .product-price,
+    body.dark .product-description,
+    body.dark .form-container,
+    body.dark .form-field {
+      background-color: var(--cp-dark-input-bg);
+      color: var(--cp-dark-text);
+      border-color: var(--cp-dark-card-border);
+    }
+    body.dark .product-card a { color: var(--cp-dark-text); }
+    body.dark .product-card a:hover { color: var(--cp-primary); }
   </style>
 </head>
 <body class="min-h-full bg-[var(--cp-bg-50)] text-[var(--cp-text-800)]">
@@ -33,7 +133,6 @@
   <header class="sticky top-0 z-40 backdrop-blur bg-white/90 border-b border-[var(--cp-bg-200)]">
     <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="h-16 flex items-center justify-between">
-
         {{-- Logo --}}
         <a href="{{ url('/') }}" class="flex items-center gap-3 group">
           <div class="h-9 w-9 rounded-2xl bg-[var(--cp-primary)]/10 flex items-center justify-center ring-1 ring-[var(--cp-primary)]/20">
@@ -47,17 +146,25 @@
         {{-- Links desktop --}}
         <div class="hidden md:flex items-center gap-6">
           <a href="{{ url('/') }}" class="text-sm font-medium text-[var(--cp-text-800)] hover:text-[var(--cp-primary)] transition">Inicio</a>
-          @if(Route::has('public.store.show'))
-            <a href="{{ route('public.store.show', ['slug' => 'demo']) }}" class="text-sm font-medium text-[var(--cp-text-800)] hover:text-[var(--cp-primary)] transition">Catálogo</a>
-          @endif
+          @auth
+            @if(auth()->user()->store)
+              <a href="{{ route('public.store.show', ['slug' => auth()->user()->store->slug]) }}" class="text-sm font-medium text-[var(--cp-text-800)] hover:text-[var(--cp-primary)] transition">Catálogo</a>
+            @endif
+          @else
+            @if(Route::has('public.store.show'))
+              <a href="{{ route('public.store.show', ['slug' => 'demo']) }}" class="text-sm font-medium text-[var(--cp-text-800)] hover:text-[var(--cp-primary)] transition">Catálogo</a>
+            @endif
+          @endauth
         </div>
 
-        {{-- Acciones (auth) --}}
+        {{-- Acciones --}}
         <div class="hidden md:flex items-center gap-3">
           @auth
             @role('comerciante')
-              <a href="{{ route('products.create') }}" class="px-4 py-2 rounded-xl text-sm font-semibold bg-[var(--cp-primary)] text-white hover:opacity-90 transition">+ Producto</a>
-              <a href="{{ route('store.index') }}" class="px-4 py-2 rounded-xl text-sm font-medium border border-[var(--cp-bg-200)] hover:bg-[var(--cp-bg-100)] transition">Mi Tienda</a>
+              <a href="{{ route('products.create') }}" class="px-4 py-2 rounded-xl text-sm font-semibold bg-[var(--cp-primary)] text-white hover:opacity-90 transition">Nuevo Producto</a>
+              @if(auth()->user()->store)
+                <a href="{{ route('store.index') }}" class="px-4 py-2 rounded-xl text-sm font-medium bg-[var(--cp-primary)] text-white hover:opacity-90 transition">Mi Tienda</a>
+              @endif
             @endrole
             @role('admin')
               @if(Route::has('admin.dashboard'))
@@ -77,48 +184,8 @@
             @endif
           @endauth
         </div>
-
-        {{-- Botón mobile --}}
-        <button id="cp-mobile-open" class="md:hidden inline-flex items-center justify-center rounded-xl p-2 hover:bg-[var(--cp-bg-100)]" aria-label="Abrir menú">
-          <svg class="h-6 w-6 text-[var(--cp-text-900)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
-          </svg>
-        </button>
-
       </div>
     </nav>
-
-    {{-- Menú móvil --}}
-    <div id="cp-mobile-menu" class="md:hidden hidden border-t border-[var(--cp-bg-200)] bg-white">
-      <div class="px-4 py-3 space-y-2">
-        <a href="{{ url('/') }}" class="block px-3 py-2 rounded-lg text-[var(--cp-text-800)] hover:bg-[var(--cp-bg-100)]">Inicio</a>
-        @if(Route::has('public.store.show'))
-          <a href="{{ route('public.store.show', ['slug' => 'demo']) }}" class="block px-3 py-2 rounded-lg text-[var(--cp-text-800)] hover:bg-[var(--cp-bg-100)]">Catálogo</a>
-        @endif
-        @auth
-          @role('comerciante')
-            <a href="{{ route('products.create') }}" class="block px-3 py-2 rounded-lg bg-[var(--cp-primary)] text-white">+ Producto</a>
-            <a href="{{ route('store.index') }}" class="block px-3 py-2 rounded-lg border border-[var(--cp-bg-200)]">Mi Tienda</a>
-          @endrole
-          @role('admin')
-            @if(Route::has('admin.dashboard'))
-              <a href="{{ route('admin.dashboard') }}" class="block px-3 py-2 rounded-lg border border-[var(--cp-bg-200)]">Admin</a>
-            @endif
-          @endrole
-          <form method="POST" action="{{ route('logout') }}" class="m-0">
-            @csrf
-            <button class="w-full text-left px-3 py-2 rounded-lg border border-[var(--cp-bg-200)]">Cerrar sesión</button>
-          </form>
-        @else
-          @if (Route::has('login'))
-            <a href="{{ route('login') }}" class="block px-3 py-2 rounded-lg border border-[var(--cp-bg-200)]">Iniciar sesión</a>
-          @endif
-          @if (Route::has('register'))
-            <a href="{{ route('register') }}" class="block px-3 py-2 rounded-lg bg-[var(--cp-primary)] text-white">Crear cuenta</a>
-          @endif
-        @endauth
-      </div>
-    </div>
   </header>
 
   {{-- CONTENIDO --}}
@@ -141,46 +208,19 @@
           </div>
           <p class="text-sm text-[var(--cp-text-700)]">Plataforma minimalista para crear tu tienda y compartir tu catálogo en minutos.</p>
         </div>
-
-        <div class="space-y-2">
-          <h3 class="text-sm font-semibold text-[var(--cp-text-900)]">Enlaces</h3>
-          <div class="flex flex-col text-sm">
-            <a href="{{ url('/') }}" class="hover:text-[var(--cp-primary)]">Inicio</a>
-            @if(Route::has('public.store.show'))
-              <a href="{{ route('public.store.show', ['slug' => 'demo']) }}" class="hover:text-[var(--cp-primary)]">Catálogo</a>
-            @endif
-            @auth
-              <a href="{{ route('products.index') }}" class="hover:text-[var(--cp-primary)]">Mis productos</a>
-            @endauth
-          </div>
-        </div>
-
-        <div class="space-y-2">
-          <h3 class="text-sm font-semibold text-[var(--cp-text-900)]">Soporte</h3>
-          <p class="text-sm text-[var(--cp-text-700)]">¿Dudas? Escríbenos y con gusto te ayudamos.</p>
-          <a href="mailto:soporte@comercioplus.app" class="inline-flex items-center gap-2 text-sm text-[var(--cp-primary)] font-semibold">
-            soporte@comercioplus.app
-          </a>
-        </div>
       </div>
 
       <div class="mt-8 pt-6 border-t border-[var(--cp-bg-200)] text-sm text-[var(--cp-text-700)] flex items-center justify-between">
         <span>© {{ now()->year }} ComercioPlus. Todos los derechos reservados.</span>
-        <div class="flex items-center gap-4">
-          <a href="#" class="hover:text-[var(--cp-primary)]">Términos</a>
-          <a href="#" class="hover:text-[var(--cp-primary)]">Privacidad</a>
-        </div>
       </div>
     </div>
   </footer>
 
-  {{-- Toggle menú móvil (vanilla) --}}
+  {{-- Activar modo oscuro global si está habilitado --}}
   <script>
-    const btnOpen = document.getElementById('cp-mobile-open');
-    const mobile = document.getElementById('cp-mobile-menu');
-    btnOpen?.addEventListener('click', () => {
-      mobile.classList.toggle('hidden');
-    });
+    if (localStorage.getItem('theme') === 'dark') {
+      document.body.classList.add('dark');
+    }
   </script>
 </body>
 </html>

@@ -34,6 +34,12 @@
     <label>Imagen:</label>
     <input type="file" name="image" id="image">
     <img id="preview" src="{{ asset('images/placeholder-product.png') }}" width="100">
+    <br>
+
+    <label>Stock (máx 50):</label>
+    <input type="number" name="stock" value="{{ old('stock', 1) }}" min="1" max="50">
+    <br>
+
     <div class="flex gap-2 mt-2">
         <button type="button" id="btnClear" class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded">Eliminar</button>
         <button type="submit" class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded">Guardar</button>

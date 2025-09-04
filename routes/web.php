@@ -10,6 +10,7 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\StoreController;
 use App\Http\Controllers\PublicStoreController;
 use App\Http\Controllers\DashboardController;
+use Illuminate\Http\Request;
 
 /*
 |--------------------------------------------------------------------------
@@ -67,7 +68,7 @@ Route::middleware('auth')->group(function(){
             if(!$user->store){
                 return redirect()->route('store.create');
             }
-            return redirect()->route('products.index'); // redirige al dashboard de productos
+            return redirect()->route('products.index');
         })->name('store.index');
 
         // CRUD Tienda
@@ -80,12 +81,23 @@ Route::middleware('auth')->group(function(){
         // CRUD Productos
         Route::resource('products', ProductController::class);
 
-        // CRUD Categorías (solo ciertas acciones)
+        // CRUD Categorías
         Route::resource('categories', CategoryController::class)
             ->only(['index','store','update','destroy']);
     });
 });
 
+/*
+|--------------------------------------------------------------------------
+| Cambiar idioma
+|--------------------------------------------------------------------------
+*/
+/*/Route::post('/locale', function(Request $request){
+    $request->validate(['locale' => 'required|in:es,en']);
+    session(['locale' => $request->locale]);
+    return redirect()->back();
+})->name('locale.switch');
+*/
 /*
 |--------------------------------------------------------------------------
 | Fallback 404
